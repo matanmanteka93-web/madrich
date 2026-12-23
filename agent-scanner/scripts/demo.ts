@@ -29,6 +29,10 @@ const app = next({ dev: false, port, hostname: '127.0.0.1' });
 await app.prepare();
 const handle = app.getRequestHandler();
 const server = createServer((q, s) => { void handle(q, s); });
+server.on('error', (e: NodeJS.ErrnoException) => {
+  console.error(e.code === 'EADDRINUSE' ? `Port ${port} is in use. Stop the other program, or run PORT=3001 npm run demo.` : `Could not start: ${e.code}`);
+  process.exit(1);
+});
 server.listen(port, '127.0.0.1', () => {
   console.log(`Demo on http://127.0.0.1:${port}`);
   console.log(live ? 'Live mode: scans read real public stores.' : 'Try shop.example.com (Shopify) or woo.example.org (WooCommerce). Nothing leaves this computer.');
