@@ -44,9 +44,13 @@ export function shopifyProduct($: CheerioAPI, pageUrl: string, scripts: string):
   const selected = new URL(pageUrl).searchParams.get('variant') ?? (field.is('select') ? field.find('option[selected]').attr('value') : field.attr('value'));
 
   const found: { source: string; p: Record<string, any> }[] = [];
+  // Stock themes print the variant list as a bare array. It carries stock status but no product identity,
+  // so it only adds detail to variants already known from elsewhere on the page.
+  const detail = new Map<string, Record<string, any>>();
   $('script[type="application/json"]').each((i, s) => {
     let j: unknown;
     try { j = JSON.parse($(s).text()); } catch { return; }
+    if (Array.isArray(j)) for (const v of j) if (isObj(v) && id(v.id)) detail.set(id(v.id)!, v);
     for (const c of [j, isObj(j) ? j.product : undefined]) if (isObj(c) && Array.isArray(c.variants) && c.variants.length && c.variants.every((v) => isObj(v) && id(v.id))) found.push({ source: `application/json#${i}`, p: c });
   });
   const meta = jsonAfter(scripts, /\bvar meta\s*=\s*\{/);
@@ -69,7 +73,8 @@ export function shopifyProduct($: CheerioAPI, pageUrl: string, scripts: string):
   }
   const p = main.p;
   const names: string[] = Array.isArray(p.options) ? p.options.map((o: any) => (typeof o === 'string' ? o : isObj(o) && typeof o.name === 'string' ? o.name : '')).filter(Boolean) : [...new Set(formOptions)];
-  const variants: PlatformVariant[] = p.variants.map((v: any) => {
+  const variants: PlatformVariant[] = p.variants.map((known: any) => {
+    const v = { ...known, ...detail.get(id(known.id)!) };
     const vals = Array.isArray(v.options) ? v.options : [v.option1, v.option2, v.option3];
     return {
       id: id(v.id)!, sku: typeof v.sku === 'string' && v.sku.trim() ? v.sku.trim() : undefined, price: price(v.price),

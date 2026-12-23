@@ -159,7 +159,7 @@ export function evaluateScan(e: ScanEvidence): Evaluation {
 
     if (rawP.state === 'found') emit('A2', page.key, 'PASS', 'PRODUCT_IN_SOURCE', `${rawP.node.path} via ${rawP.binding}`, { url: page.url, stage: 'raw', observed: { type: rawP.node.types.join(', ') } });
     else if (rawP.state === 'unknown') emit('A2', page.key, 'UNKNOWN', rawP.reason, 'none', { url: page.url, stage: 'raw', observed: {} });
-    else emit('A2', page.key, 'FAIL', renP?.state === 'found' ? 'PRODUCT_ONLY_AFTER_JS' : 'PRODUCT_NOT_IN_SOURCE', path, { url: page.url, stage: 'raw', observed: { initial_response: 'no Product found' } });
+    else emit('A2', page.key, 'FAIL', renP?.state === 'found' ? 'PRODUCT_ONLY_AFTER_JS' : 'PRODUCT_NOT_IN_SOURCE', path, { url: page.url, stage: renP?.state === 'found' ? 'rendered' : 'raw', observed: { initial_response: 'no Product found' } });
 
     offersKnown += leaves.length;
     for (const leaf of v.seen.sampled) {

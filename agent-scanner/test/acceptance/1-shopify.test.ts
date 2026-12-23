@@ -28,6 +28,7 @@ test('a render-only Product passes A1 and fails A2', async () => {
   const { find, brief, renderer } = await run();
   expect(find('A1', '/products/mug')).toMatchObject({ status: 'PASS', evidence: { stage: 'rendered' } });
   expect(brief('A2', '/products/mug')).toBe('FAIL PRODUCT_ONLY_AFTER_JS');
+  expect(find('A2', '/products/mug').evidence.stage).toBe('rendered'); // the cited path exists only after JavaScript
   expect(renderer.calls).toContain(`${SHOP}/products/mug`);
   expect(renderer.calls).not.toContain(`${SHOP}/products/tee`);
   expect(brief('D1', '#333')).toBe('N/A SINGLE_CONFIGURATION');
